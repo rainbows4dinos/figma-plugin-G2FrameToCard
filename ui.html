@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      padding: 16px;
+      background: #fff;
+    }
+    
+    h2 {
+      font-size: 13px;
+      font-weight: 600;
+      margin: 0 0 12px 0;
+      color: #333;
+    }
+    
+    button {
+      width: 100%;
+      padding: 10px 16px;
+      background: #18A0FB;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    
+    button:hover {
+      background: #0D8CDD;
+    }
+    
+    button:active {
+      background: #0B7AC4;
+    }
+    
+    .message {
+      margin-top: 12px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      display: none;
+    }
+    
+    .message.show {
+      display: block;
+    }
+    
+    .message.success {
+      background: #E6F7E6;
+      color: #0D7C2D;
+      border: 1px solid #B3E6B3;
+    }
+    
+    .message.error {
+      background: #FFE6E6;
+      color: #C41E3A;
+      border: 1px solid #FFB3B3;
+    }
+    
+    .message.warning {
+      background: #FFF4E6;
+      color: #CC7A00;
+      border: 1px solid #FFD699;
+    }
+    
+    .info {
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <h2>Apply Card Styles</h2>
+  <div class="info">
+    Select one or more frames, then click the button to apply card component styles.
+  </div>
+  <button id="apply">Apply Card Styles</button>
+  <div id="message" class="message"></div>
+
+  <script>
+    const applyBtn = document.getElementById('apply');
+    const messageDiv = document.getElementById('message');
+
+    applyBtn.onclick = () => {
+      parent.postMessage({ pluginMessage: { type: 'apply-card-styles' } }, '*');
+      messageDiv.classList.remove('show');
+    };
+
+    window.onmessage = (event) => {
+      const msg = event.data.pluginMessage;
+      
+      if (msg.type === 'success' || msg.type === 'error' || msg.type === 'warning') {
+        messageDiv.textContent = msg.message;
+        messageDiv.className = 'message show ' + msg.type;
+        
+        if (msg.type === 'success') {
+          setTimeout(() => {
+            parent.postMessage({ pluginMessage: { type: 'close' } }, '*');
+          }, 1500);
+        }
+      }
+    };
+  </script>
+</body>
+</html>
